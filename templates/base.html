@@ -77,6 +77,9 @@
         <a href="{% url 'home' %}"><b>КАО · Научный портал</b></a>
         <nav>
             {% if user.is_authenticated %}
+            {% if user.role == "editor" or user.role == "chief_editor" or user.role == "admin" or user.is_superuser %}
+            <a href="{% url 'editor_queue' %}">Очередь заявок</a> ·
+            {% endif %}
             <a href="{% url 'cabinet' %}">{{ user.get_full_name|default:user.username }}</a>
             <form method="post" action="{% url 'logout' %}" style="display:inline">
                 {% csrf_token %}

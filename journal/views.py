@@ -5,6 +5,9 @@ from django.shortcuts import get_object_or_404, redirect, render
 from .forms import SubmissionForm
 from .models import Submission
 
+from accounts.decorators import role_required
+from accounts.models import User
+
 
 @login_required
 def submit(request, pk=None):
@@ -41,3 +44,33 @@ def cabinet(request):
 def submission_detail(request, pk):
     submission = get_object_or_404(Submission, pk=pk, author=request.user)
     return render(request, "journal/detail.html", {"s": submission})
+
+EDITOR_ROLES = (User.Role.EDITOR, User.Role.CHIEF_EDITOR, User.Role.ADMIN)
+
+
+@role_required(*EDITOR_ROLES)
+def editor_queue(request):
+    submissions = (
+        Submission.objects.filter(status=Submission.Status.EDITOR_REVIEW)
+        .select_related("author", "issue")
+        .order_by("created_at")
+    )
+    return render(request, "journal/editor_queue.html", {"submissions": submissions})
+@role_required(*EDITOR_ROLES)
+def editor_review(request, pk):
+    submission = get_object_or_404(Submission, pk=pk)
+
+    if request.method == "POST" and submission.status == Submission.Status.EDITOR_REVIEW:
+        decisions = {
+            "revision": (Submission.Status.REVISION, "Заявка возвращена автору на доработку."),
+            "accept": (Submission.Status.PEER_REVIEW, "Заявка принята и передана на рецензию."),
+            "reject": (Submission.Status.REJECTED, "Заявка отклонена."),
+        }
+        decision = decisions.get(request.POST.get("action"))
+        if decision:
+            submission.status, text = decision
+            submission.save()
+            messages.success(request, text)
+            return redirect("editor_queue")
+
+    return render(request, "journal/editor_review.html", {"s": submission})
