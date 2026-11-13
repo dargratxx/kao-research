@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{% if form.instance.pk %}Изменить заявку{% else %}Подача заявки{% endif %}</h1>
+<form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button class="btn" type="submit" name="action" value="send">Отправить на проверку</button>
+    <button class="btn" type="submit" name="action" value="draft" style="background:#e8f7ff">Сохранить черновик</button>
+</form>
+{% endblock %}

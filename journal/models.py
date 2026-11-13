@@ -35,6 +35,10 @@ class Submission(models.Model):
     status = models.CharField("Статус", max_length=20, choices=Status.choices, default=Status.DRAFT)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+    
+    @property
+    def is_editable(self):
+        return self.status in (self.Status.DRAFT, self.Status.REVISION)
 
     def __str__(self):
         return self.title

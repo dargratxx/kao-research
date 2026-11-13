@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="ru">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>КАО — Научный портал</title>
+    <style>
+        body {
+            font-family: system-ui, sans-serif;
+            margin: 0;
+            color: #0a1a24;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 40px;
+            border-bottom: 1px solid #d9dee3;
+        }
+
+        header a,
+        header button {
+            color: #0077b3;
+            text-decoration: none;
+            background: none;
+            border: 0;
+            font: inherit;
+            cursor: pointer;
+        }
+
+        main {
+            max-width: 480px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        form p {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        input {
+            padding: 10px;
+            border: 1px solid #d9dee3;
+            border-radius: 6px;
+            font: inherit;
+        }
+
+        .btn {
+            background: #01abff;
+            color: #0a1a24;
+            border: 0;
+            padding: 12px 20px;
+            border-radius: 6px;
+            font: inherit;
+            cursor: pointer;
+        }
+
+        .helptext {
+            font-size: 13px;
+            color: #666;
+        }
+
+        .errorlist {
+            color: #c0392b;
+            margin: 0;
+            padding-left: 18px;
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <a href="{% url 'home' %}"><b>КАО · Научный портал</b></a>
+        <nav>
+            {% if user.is_authenticated %}
+            <a href="{% url 'cabinet' %}">{{ user.get_full_name|default:user.username }}</a>
+            <form method="post" action="{% url 'logout' %}" style="display:inline">
+                {% csrf_token %}
+                <button type="submit">Выйти</button>
+            </form>
+            {% else %}
+            <a href="{% url 'login' %}">Войти</a> ·
+            <a href="{% url 'register' %}">Регистрация</a>
+            {% endif %}
+        </nav>
+    </header>
+    <main>
+        {% for message in messages %}
+        <div
+            style="background:#e8f7ff; border:1px solid #01abff; padding:12px 16px; border-radius:6px; margin-bottom:20px">
+            {{ message }}</div>
+        {% endfor %}
+        {% block content %}{% endblock %}
+    </main>
+</body>
+
+</html>

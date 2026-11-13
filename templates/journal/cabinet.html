@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Личный кабинет</h1>
+<p><a class="btn" href="{% url 'submit' %}" style="text-decoration:none">Подать заявку</a></p>
+
+<h2>Мои заявки</h2>
+{% if submissions %}
+<table style="width:100%; border-collapse:collapse">
+    <tr style="text-align:left; border-bottom:1px solid #d9dee3">
+        <th>Название</th>
+        <th>Выпуск</th>
+        <th>Статус</th>
+        <th>Дата</th>
+    </tr>
+    {% for s in submissions %}
+    <tr style="border-bottom:1px solid #d9dee3">
+        <td style="padding:10px 0">
+            {% if s.is_editable %}
+            <a href="{% url 'submission_edit' s.pk %}" style="color:#0077b3">{{ s.title }}</a>
+            {% else %}
+            {{ s.title }}
+            {% endif %}
+        </td>
+        <td>{{ s.issue|default:"—" }}</td>
+        <td>{{ s.get_status_display }}</td>
+        <td>{{ s.created_at|date:"d.m.Y" }}</td>
+    </tr>
+    {% endfor %}
+</table>
+{% else %}
+<p>У вас пока нет заявок.</p>
+{% endif %}
+{% endblock %}
