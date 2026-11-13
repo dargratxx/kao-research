@@ -15,11 +15,7 @@
     {% for s in submissions %}
     <tr style="border-bottom:1px solid #d9dee3">
         <td style="padding:10px 0">
-            {% if s.is_editable %}
-            <a href="{% url 'submission_edit' s.pk %}" style="color:#0077b3">{{ s.title }}</a>
-            {% else %}
-            {{ s.title }}
-            {% endif %}
+            <a href="{% url 'submission_detail' s.pk %}" style="color:#0077b3">{{ s.title }}</a>
         </td>
         <td>{{ s.issue|default:"—" }}</td>
         <td>{{ s.get_status_display }}</td>

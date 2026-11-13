@@ -37,3 +37,7 @@ def submit(request, pk=None):
 def cabinet(request):
     submissions = Submission.objects.filter(author=request.user).order_by("-created_at")
     return render(request, "journal/cabinet.html", {"submissions": submissions})
+@login_required
+def submission_detail(request, pk):
+    submission = get_object_or_404(Submission, pk=pk, author=request.user)
+    return render(request, "journal/detail.html", {"s": submission})

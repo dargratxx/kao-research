@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block content %}
+<p><a href="{% url 'cabinet' %}" style="color:#0077b3">← Личный кабинет</a></p>
+<h1>{{ s.title }}</h1>
+<p><b>Статус:</b> {{ s.get_status_display }}</p>
+
+{% if s.is_editable %}
+<p><a class="btn" href="{% url 'submission_edit' s.pk %}" style="text-decoration:none">Изменить</a></p>
+{% endif %}
+
+<p><b>Выпуск:</b> {{ s.issue|default:"—" }}</p>
+<p><b>Аннотация:</b><br>{{ s.abstract|linebreaksbr }}</p>
+<p><b>Ключевые слова:</b> {{ s.keywords }}</p>
+<p><b>УДК:</b> {{ s.udk|default:"—" }}</p>
+<p><b>Научное направление:</b> {{ s.direction|default:"—" }}</p>
+<p><b>Язык статьи:</b> {{ s.languages_display }}</p>
+<p><b>Файл:</b> <a href="{{ s.file.url }}" style="color:#0077b3">Скачать DOCX</a></p>
+<p><b>Подана:</b> {{ s.created_at|date:"d.m.Y H:i" }}</p>
+{% endblock %}
