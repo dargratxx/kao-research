@@ -1,179 +1,103 @@
-<!doctype html>
+{% load static %}<!doctype html>
 <html lang="ru">
 
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>КАО — Научный портал</title>
-    <style>
-        body {
-            font-family: system-ui, sans-serif;
-            margin: 0;
-            color: #0a1a24;
-        }
-
-        header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 16px 40px;
-            border-bottom: 1px solid #d9dee3;
-        }
-
-        header a,
-        header button {
-            color: #0077b3;
-            text-decoration: none;
-            background: none;
-            border: 0;
-            font: inherit;
-            cursor: pointer;
-        }
-
-        main {
-            max-width: 1152px;
-            margin: 40px auto;
-            padding: 0 24px;
-        }
-
-        main.medium {
-            max-width: 764px;
-        }
-
-        main.narrow {
-            max-width: 480px;
-        }
-
-        .table {
-            width: 100%;
-            border-collapse: collapse;
-        }
-
-        .table th,
-        .table td {
-            padding: 14px 16px;
-            text-align: left;
-            vertical-align: top;
-            border-bottom: 1px solid #d9dee3;
-        }
-
-        .table th {
-            font-size: 14px;
-            font-weight: 600;
-            color: #666666;
-        }
-
-        .table th:first-child,
-        .table td:first-child {
-            padding-left: 0;
-        }
-
-        .table th:last-child,
-        .table td:last-child {
-            padding-right: 0;
-        }
-
-        .table .title {
-            width: 45%;
-        }
-
-        .table .nowrap {
-            white-space: nowrap;
-        }
-
-        .table a {
-            color: #0077b3;
-        }
-
-        form p {
-            display: flex;
-            flex-direction: column;
-            gap: 4px;
-        }
-
-        input,
-        textarea {
-            padding: 10px;
-            border: 1px solid #d9dee3;
-            border-radius: 6px;
-            font: inherit;
-        }
-
-        .btn {
-            display: inline-block;
-            margin: 0 8px 8px 0;
-            background: #01abff;
-            color: #0a1a24;
-            border: 0;
-            padding: 12px 20px;
-            border-radius: 6px;
-            font: inherit;
-            cursor: pointer;
-        }
-
-        .helptext {
-            font-size: 13px;
-            color: #666;
-        }
-
-        .errorlist {
-            color: #c0392b;
-            margin: 0;
-            padding-left: 18px;
-        }
-    </style>
+    <title>{% block title %}Научный портал КАО{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
 </head>
 
 <body>
-    <header>
-        <a href="{% url 'home' %}"><b>КАО · Научный портал</b></a>
-        <nav>
-            {% if user.is_authenticated %}
-            {% if user.is_staff %}<a href="/admin/">Админка</a> ·{% endif %}
-            {% if user.is_editorial %}
-            <a href="{% url 'editor_queue' %}">Очередь заявок</a> ·
-            {% endif %}
-            <a href="{% url 'cabinet' %}">{{ user.get_full_name|default:user.username }}</a>
-            <form method="post" action="{% url 'logout' %}" style="display:inline">
-                {% csrf_token %}
-                <button type="submit">Выйти</button>
-            </form>
-            {% else %}
-            <a href="{% url 'login' %}">Войти</a> ·
-            <a href="{% url 'register' %}">Регистрация</a>
-            {% endif %}
-        </nav>
+    <div class="topbar">
+        <div class="container topbar__inner">
+            <span>Кыргызская академия образования</span>
+            <div class="topbar__right">
+                <nav class="lang" aria-label="Язык интерфейса">
+                    <a class="topbar__link lang__link--active" href="#" aria-current="true">РУС</a>
+                    <a class="topbar__link" href="#">КЫР</a>
+                    <a class="topbar__link" href="#">ENG</a>
+                </nav>
+                {% if user.is_authenticated %}
+                {% if user.is_staff %}<a class="topbar__link" href="/admin/">Админка</a>{% endif %}
+                <a class="topbar__user" href="{% if user.is_editorial %}{% url 'editor_queue' %}{% else %}{% url 'cabinet' %}{% endif %}">
+                    <span class="topbar__role">{{ user.get_role_display }}:</span>
+                    {{ user.get_full_name|default:user.username }}
+                </a>
+                <form class="topbar__form" method="post" action="{% url 'logout' %}">
+                    {% csrf_token %}
+                    <button class="topbar__button" type="submit">Выйти</button>
+                </form>
+                {% else %}
+                <a class="topbar__link" href="{% url 'login' %}">Войти</a>
+                <a class="topbar__button topbar__button--accent" href="{% url 'register' %}">Регистрация</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <header class="container site-header">
+        <a class="brand" href="{% url 'home' %}">
+            <span class="brand__logo" aria-hidden="true">КАО</span>
+            <span>
+                <span class="brand__title">Научный портал КАО</span>
+                <span class="brand__subtitle">Научный портал Кыргызской академии образования</span>
+            </span>
+        </a>
+        <form class="search" role="search" action="{% url 'home' %}" method="get">
+            <label class="visually-hidden" for="search-q">Поиск по порталу</label>
+            <input class="search__input" id="search-q" type="search" name="q" placeholder="Название, автор, ключевые слова">
+            <button class="btn btn--small" type="submit">Найти</button>
+        </form>
     </header>
+
+    <nav class="site-nav" aria-label="Разделы">
+        <div class="container site-nav__inner">
+            <a class="site-nav__link" href="#">Каталог статей</a>
+            <a class="site-nav__link" href="#">Архив выпусков</a>
+            <a class="site-nav__link" href="#">Для авторов</a>
+            <a class="site-nav__link" href="#">Новости и мероприятия</a>
+            <a class="site-nav__link" href="#contacts">Контакты</a>
+        </div>
+    </nav>
+
     <main class="{% block main_class %}{% endblock %}">
         {% for message in messages %}
-        <div
-            style="background:#e8f7ff; border:1px solid #01abff; padding:12px 16px; border-radius:6px; margin-bottom:20px">
-            {{ message }}</div>
+        <div class="alert{% if message.level_tag == 'error' %} alert--error{% endif %}">{{ message }}</div>
         {% endfor %}
         {% block content %}{% endblock %}
     </main>
-    <script>
-        document.addEventListener("submit", () => {
-            sessionStorage.setItem("scroll", JSON.stringify({ path: location.pathname, y: window.scrollY }));
-        });
 
-        const saved = JSON.parse(sessionStorage.getItem("scroll") || "null");
-        sessionStorage.removeItem("scroll");
-        if (saved && saved.path === location.pathname) {
-            window.scrollTo(0, saved.y);
-        }
+    <footer class="site-footer" id="contacts">
+        <div class="container site-footer__inner">
+            <div class="site-footer__col site-footer__col--wide">
+                <div class="site-footer__name">Научный портал КАО</div>
+                <div>Кыргызская академия образования</div>
+                <a href="https://edu.gov.kg">Министерство просвещения Кыргызской Республики</a>
+                <a href="https://egov.kg/ru/ministry/science">Министерство науки, высшего образования и инноваций</a>
+                <a href="https://bilim.akipress.org/ru">Билим АКИpress</a>
+            </div>
+            <div class="site-footer__col">
+                <div class="site-footer__heading">Контакты редакции</div>
+                <span>[Адрес]</span>
+                <span>[Телефон]</span>
+                <span>[Email]</span>
+            </div>
+            <nav class="site-footer__col" aria-label="Разделы в подвале">
+                <div class="site-footer__heading">Разделы</div>
+                <a href="#">Каталог статей</a>
+                <a href="#">Архив выпусков</a>
+                <a href="#">Для авторов</a>
+                <a href="#">Новости и мероприятия</a>
+            </nav>
+        </div>
+        <div class="container site-footer__bottom">
+            <span>© {% now "Y" %} Кыргызская академия образования</span>
+            <span>Карта сайта · Политика обработки персональных данных</span>
+        </div>
+    </footer>
 
-        const firstError = document.querySelector(".errorlist");
-        if (firstError) {
-            const box = firstError.getBoundingClientRect();
-            if (box.top < 0 || box.bottom > window.innerHeight) {
-                firstError.scrollIntoView({ behavior: "smooth", block: "center" });
-            }
-            const field = firstError.nextElementSibling;
-            const input = field && field.querySelector("input, textarea, select");
-            if (input) input.focus({ preventScroll: true });
-        }
-    </script>
+    <script src="{% static 'js/site.js' %}"></script>
 </body>
 
 </html>
