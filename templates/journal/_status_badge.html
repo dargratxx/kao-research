@@ -1,0 +1,1 @@
+<span class="badge {% if s.status == 'draft' %}badge--gray{% elif s.status == 'revision' or s.status == 'awaiting_payment' %}badge--yellow{% elif s.status == 'paid' or s.status == 'published' %}badge--green{% elif s.status == 'rejected' %}badge--red{% else %}badge--blue{% endif %}">{{ s.get_status_display }}</span>

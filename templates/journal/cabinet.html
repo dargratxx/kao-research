@@ -1,33 +1,71 @@
 {% extends "base.html" %}
+{% block title %}Личный кабинет — Научный портал КАО{% endblock %}
 {% block content %}
-<h1>Личный кабинет</h1>
-<p><a class="btn" href="{% url 'submit' %}" style="text-decoration:none">Подать заявку</a></p>
+<div class="breadcrumbs"><a href="{% url 'home' %}">Главная</a> / Личный кабинет</div>
 
-<h2>Мои заявки</h2>
-{% if submissions %}
-<table class="table">
-    <tr>
-        <th class="title">Название</th>
-        <th>Выпуск</th>
-        <th>Статус</th>
-        <th>Дата</th>
-        <th></th>
-    </tr>
-    {% for s in submissions %}
-    <tr>
-        <td class="title"><a href="{% url 'submission_detail' s.pk %}">{{ s.title }}</a></td>
-        <td>{{ s.issue|default:"—" }}</td>
-        <td class="nowrap">{{ s.get_status_display }}</td>
-        <td class="nowrap">{{ s.created_at|date:"d.m.Y" }}</td>
-        <td class="nowrap">
-            {% if s.status == "awaiting_payment" and s.price %}<a href="{% url 'submission_pay' s.pk %}">Оплатить →</a>
-            {% elif s.is_editable %}<a href="{% url 'submission_edit' s.pk %}">Исправить →</a>
-            {% else %}<a href="{% url 'submission_detail' s.pk %}">Открыть →</a>{% endif %}
-        </td>
-    </tr>
-    {% endfor %}
-</table>
-{% else %}
-<p>У вас пока нет заявок.</p>
-{% endif %}
+<div class="page-head">
+    <h1 class="page-head__title">Личный кабинет</h1>
+    <a class="btn" href="{% url 'submit' %}">Подать новую статью</a>
+</div>
+
+<div class="layout">
+    <section>
+        <h2 class="section-title section-title--first">Мои заявки</h2>
+        {% if submissions %}
+        <ul class="card-list">
+            {% for s in submissions %}
+            <li class="card">
+                <div class="card__main">
+                    <h3 class="card__title"><a class="card__title-link" href="{% url 'submission_detail' s.pk %}">{{ s.title }}</a></h3>
+                    <div class="card__meta">{{ s.issue|default:"Без выпуска" }} · {% if s.status == "draft" %}подана —{% else %}подана {{ s.created_at|date:"d.m.Y" }}{% endif %}</div>
+                </div>
+                <div>{% include "journal/_status_badge.html" %}</div>
+                {% if s.status == "draft" %}
+                <a class="card__link" href="{% url 'submission_edit' s.pk %}">Продолжить →</a>
+                {% elif s.status == "revision" %}
+                <a class="card__link" href="{% url 'submission_edit' s.pk %}">Исправить →</a>
+                {% elif s.status == "awaiting_payment" and s.price %}
+                <a class="card__link" href="{% url 'submission_pay' s.pk %}">Оплатить →</a>
+                {% elif s.status == "rejected" %}
+                <a class="card__link" href="{% url 'submission_detail' s.pk %}#comments">Причина →</a>
+                {% else %}
+                <a class="card__link" href="{% url 'submission_detail' s.pk %}">Открыть →</a>
+                {% endif %}
+            </li>
+            {% endfor %}
+        </ul>
+        {% else %}
+        <div class="note">
+            <p class="note__text">У вас пока нет заявок. Подайте первую статью: черновик можно сохранить и вернуться к нему позже.</p>
+            <a class="btn" href="{% url 'submit' %}">Подать статью</a>
+        </div>
+        {% endif %}
+    </section>
+
+    <aside>
+        <h2 class="section-title section-title--first">Профиль</h2>
+        <dl class="profile">
+            <div class="profile__row">
+                <dt class="profile__name">Фамилия и имя</dt>
+                <dd class="profile__value">{{ user.get_full_name|default:"—" }}</dd>
+            </div>
+            <div class="profile__row">
+                <dt class="profile__name">Логин</dt>
+                <dd class="profile__value">{{ user.username }}</dd>
+            </div>
+            <div class="profile__row">
+                <dt class="profile__name">Email</dt>
+                <dd class="profile__value">{{ user.email|default:"—" }}</dd>
+            </div>
+            <div class="profile__row">
+                <dt class="profile__name">Организация</dt>
+                <dd class="profile__value">{{ user.organization|default:"—" }}</dd>
+            </div>
+            <div class="profile__row">
+                <dt class="profile__name">Должность или степень</dt>
+                <dd class="profile__value">{{ user.position|default:"—" }}</dd>
+            </div>
+        </dl>
+    </aside>
+</div>
 {% endblock %}
