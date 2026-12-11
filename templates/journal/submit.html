@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% block main_class %}narrow{% endblock %}
 {% block content %}
 <h1>{% if form.instance.pk %}Изменить заявку{% else %}Подача заявки{% endif %}</h1>
 <form method="post" enctype="multipart/form-data">

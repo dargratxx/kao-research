@@ -5,21 +5,25 @@
 
 <h2>Мои заявки</h2>
 {% if submissions %}
-<table style="width:100%; border-collapse:collapse">
-    <tr style="text-align:left; border-bottom:1px solid #d9dee3">
-        <th>Название</th>
+<table class="table">
+    <tr>
+        <th class="title">Название</th>
         <th>Выпуск</th>
         <th>Статус</th>
         <th>Дата</th>
+        <th></th>
     </tr>
     {% for s in submissions %}
-    <tr style="border-bottom:1px solid #d9dee3">
-        <td style="padding:10px 0">
-            <a href="{% url 'submission_detail' s.pk %}" style="color:#0077b3">{{ s.title }}</a>
-        </td>
+    <tr>
+        <td class="title"><a href="{% url 'submission_detail' s.pk %}">{{ s.title }}</a></td>
         <td>{{ s.issue|default:"—" }}</td>
-        <td>{{ s.get_status_display }}</td>
-        <td>{{ s.created_at|date:"d.m.Y" }}</td>
+        <td class="nowrap">{{ s.get_status_display }}</td>
+        <td class="nowrap">{{ s.created_at|date:"d.m.Y" }}</td>
+        <td class="nowrap">
+            {% if s.status == "awaiting_payment" and s.price %}<a href="{% url 'submission_pay' s.pk %}">Оплатить →</a>
+            {% elif s.is_editable %}<a href="{% url 'submission_edit' s.pk %}">Исправить →</a>
+            {% else %}<a href="{% url 'submission_detail' s.pk %}">Открыть →</a>{% endif %}
+        </td>
     </tr>
     {% endfor %}
 </table>

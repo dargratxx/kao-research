@@ -1,0 +1,12 @@
+<h2 style="margin-top:40px">Комментарии</h2>
+{% for c in comments %}
+<div style="background:#e8f7ff; border-radius:6px; padding:12px 16px; margin-bottom:12px">
+    <div style="font-size:13px; color:#666; margin-bottom:4px">
+        {{ c.role_display }}{% if c.is_scientific %} · научный комментарий{% endif %}{% if show_names and c.author %} ({{ c.author.get_full_name|default:c.author.username }}){% endif %}
+        · {{ c.created_at|date:"d.m.Y H:i" }}
+    </div>
+    <div>{{ c.text|linebreaksbr }}</div>
+</div>
+{% empty %}
+<p>Комментариев пока нет.</p>
+{% endfor %}

@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% block main_class %}medium{% endblock %}
 {% block content %}
 <p><a href="{% url 'editor_queue' %}" style="color:#0077b3">← Очередь заявок</a></p>
 <h1>{{ s.title }}</h1>
@@ -11,16 +12,27 @@
 <p><b>УДК:</b> {{ s.udk|default:"—" }}</p>
 <p><b>Научное направление:</b> {{ s.direction|default:"—" }}</p>
 <p><b>Язык статьи:</b> {{ s.languages_display }}</p>
+<p><b>Число страниц (по файлу):</b> {{ s.pages|default:"—" }}
+    {% if show_pages_problem and s.pages_problem %}<span style="color:#c0392b">— {{ s.pages_problem }}</span>{% endif %}</p>
+<p><b>Оригинальность:</b> {% if s.originality is not None %}{{ s.originality }}%{% else %}—{% endif %}</p>
+{% if s.price %}<p><b>Сумма к оплате:</b> {{ s.price|floatformat:"-2" }} сом</p>{% endif %}
+<p><b>Рецензент:</b> {% if s.reviewer %}{{ s.reviewer.get_full_name|default:s.reviewer.username }}{% else %}—{% endif %}</p>
 <p><b>Файл:</b> <a href="{{ s.file.url }}" style="color:#0077b3">Скачать DOCX</a></p>
 
-{% if s.status == "editor_review" %}
+{% include "journal/_comments.html" with comments=s.comments.all show_names=True %}
+
+{% if actions %}
 <form method="post" style="margin-top:30px">
     {% csrf_token %}
-    <button class="btn" type="submit" name="action" value="accept">Принять</button>
-    <button class="btn" type="submit" name="action" value="revision" style="background:#e8f7ff">На доработку</button>
-    <button class="btn" type="submit" name="action" value="reject" style="background:#e8f7ff">Отклонить</button>
+    {% if form %}{{ form.as_p }}{% endif %}
+    {% if comment_form %}{{ comment_form.as_p }}{% endif %}
+    {% for key, action in actions.items %}
+    <button class="btn" type="submit" name="action" value="{{ key }}"
+        {% if form and not action.fills_form %}formnovalidate{% endif %}
+        {% if not action.main %}style="background:#e8f7ff"{% endif %}>{{ action.label }}</button>
+    {% endfor %}
 </form>
 {% else %}
-<p style="margin-top:30px"><i>Решение по этой заявке уже принято.</i></p>
+<p style="margin-top:30px"><i>Сейчас по этой заявке от вас ничего не требуется.</i></p>
 {% endif %}
 {% endblock %}

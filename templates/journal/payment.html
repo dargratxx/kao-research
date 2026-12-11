@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block main_class %}narrow{% endblock %}
+{% block content %}
+<p><a href="{% url 'submission_detail' s.pk %}" style="color:#0077b3">← К заявке</a></p>
+<div style="border-top:4px solid #01abff; padding-top:8px">
+    <h1>Оплата публикации</h1>
+    <p style="color:#666666">Оплата публикации статьи «{{ s.title }}»</p>
+
+    <table class="table">
+        <tr><td>Получатель</td><td style="text-align:right"><b>{{ recipient }}</b></td></tr>
+        <tr><td>Сумма</td><td style="text-align:right"><b>{{ payment.amount|floatformat:"-2" }} сом</b></td></tr>
+        <tr><td>Заказ</td><td style="text-align:right"><b>№ {{ payment.pk }}</b></td></tr>
+    </table>
+
+    <p style="text-align:center; margin-top:24px">Откройте приложение банка и отсканируйте код</p>
+    <div style="width:220px; height:220px; margin:0 auto; border:2px dashed #01abff; display:flex; align-items:center; justify-content:center; text-align:center; color:#666666; font-size:13px; padding:12px; box-sizing:border-box"
+        title="{{ payment.qr_text }}">
+        QR-код<br>(заглушка)
+    </div>
+    <p style="text-align:center; margin:16px 0">
+        <span style="display:inline-block; padding:4px 12px; background:#fff4d6; border:1px solid #d9a400; border-radius:14px; font-size:14px; font-weight:700">Ожидаем оплату</span>
+    </p>
+
+    <form method="post">
+        {% csrf_token %}
+        <button class="btn" type="submit">Проверить оплату</button>
+    </form>
+    <p class="helptext">Сейчас это имитация платёжной системы: «Проверить оплату» сразу подтверждает платёж.</p>
+</div>
+{% endblock %}

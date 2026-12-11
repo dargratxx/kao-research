@@ -1,8 +1,20 @@
 {% extends "base.html" %}
+{% block main_class %}medium{% endblock %}
 {% block content %}
 <p><a href="{% url 'cabinet' %}" style="color:#0077b3">← Личный кабинет</a></p>
 <h1>{{ s.title }}</h1>
 <p><b>Статус:</b> {{ s.get_status_display }}</p>
+
+{% if s.status == "awaiting_payment" and s.price %}
+<div style="border:2px solid #01abff; border-radius:6px; padding:16px 20px; margin:16px 0">
+    <div style="color:#666666; font-size:14px">К оплате</div>
+    <div style="font-size:28px; font-weight:700; margin:4px 0 8px">{{ s.price|floatformat:"-2" }} сом</div>
+    <p style="margin:0 0 12px">Главный редактор одобрил статью. После оплаты её опубликуют.</p>
+    <a class="btn" href="{% url 'submission_pay' s.pk %}" style="text-decoration:none">Оплатить</a>
+</div>
+{% elif s.status == "paid" %}
+<p><b>Оплачено:</b> {{ s.price|floatformat:"-2" }} сом. <a href="{% url 'submission_pay' s.pk %}" style="color:#0077b3">Квитанция</a></p>
+{% endif %}
 
 {% if s.is_editable %}
 <p><a class="btn" href="{% url 'submission_edit' s.pk %}" style="text-decoration:none">Изменить</a></p>
@@ -14,6 +26,9 @@
 <p><b>УДК:</b> {{ s.udk|default:"—" }}</p>
 <p><b>Научное направление:</b> {{ s.direction|default:"—" }}</p>
 <p><b>Язык статьи:</b> {{ s.languages_display }}</p>
+<p><b>Число страниц (по файлу):</b> {{ s.pages|default:"не удалось определить" }}</p>
 <p><b>Файл:</b> <a href="{{ s.file.url }}" style="color:#0077b3">Скачать DOCX</a></p>
 <p><b>Подана:</b> {{ s.created_at|date:"d.m.Y H:i" }}</p>
+
+{% include "journal/_comments.html" with comments=s.comments.all show_names=False %}
 {% endblock %}
