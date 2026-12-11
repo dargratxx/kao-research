@@ -1,11 +1,80 @@
 {% extends "base.html" %}
-{% block main_class %}narrow{% endblock %}
+{% block title %}{% if form.instance.pk %}Изменить заявку{% else %}Подача статьи{% endif %} — Научный портал КАО{% endblock %}
 {% block content %}
-<h1>{% if form.instance.pk %}Изменить заявку{% else %}Подача заявки{% endif %}</h1>
-<form method="post" enctype="multipart/form-data">
-    {% csrf_token %}
-    {{ form.as_p }}
-    <button class="btn" type="submit" name="action" value="send">Отправить на проверку</button>
-    <button class="btn" type="submit" name="action" value="draft" style="background:#e8f7ff">Сохранить черновик</button>
-</form>
+<div class="breadcrumbs">
+    <a href="{% url 'home' %}">Главная</a> / <a href="{% url 'cabinet' %}">Личный кабинет</a> /
+    {% if form.instance.pk %}Изменить заявку{% else %}Подача статьи{% endif %}
+</div>
+
+<div class="layout">
+    <div>
+        <h1 class="h1--tight">{% if form.instance.pk %}Изменить заявку{% else %}Подача статьи{% endif %}</h1>
+        <p class="lead">Заполните три шага. Черновик можно сохранить и вернуться позже.</p>
+
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            {{ form.non_field_errors }}
+
+            <section class="step">
+                <h2 class="step__title"><span class="step__num">1</span>Куда подаёте статью</h2>
+                <div class="form-field">
+                    {{ form.issue.errors }}
+                    <div class="choice-cards" role="radiogroup" aria-label="Выпуск журнала">
+                        {% for option in form.issue %}{% if option.data.value %}
+                        {% include "journal/_issue_card.html" with name=form.issue.html_name %}
+                        {% endif %}{% endfor %}
+                        {% for option in form.issue %}{% if not option.data.value %}
+                        {% include "journal/_issue_card.html" with name=form.issue.html_name %}
+                        {% endif %}{% endfor %}
+                    </div>
+                </div>
+            </section>
+
+            <section class="step">
+                <h2 class="step__title"><span class="step__num">2</span>О статье</h2>
+                {% include "_field.html" with field=form.languages choices=True help="Можно выбрать несколько языков" %}
+                {% include "_field.html" with field=form.title label="Название статьи" help="Как в тексте работы" %}
+                {% include "_field.html" with field=form.abstract help="О чём работа, метод, главный результат" %}
+                <div class="grid-2">
+                    {% include "_field.html" with field=form.keywords help="Через запятую" %}
+                    {% include "_field.html" with field=form.udk help="Если знаете. Можно оставить пустым" %}
+                </div>
+                {% include "_field.html" with field=form.direction %}
+            </section>
+
+            <section class="step">
+                <h2 class="step__title"><span class="step__num">3</span>Файл статьи</h2>
+                <div class="form-field">
+                    {{ form.file.errors }}
+                    <label class="dropzone" for="{{ form.file.id_for_label }}">
+                        <span class="dropzone__title">Выберите файл статьи</span>
+                        <span class="dropzone__text">Формат DOCX, от 8 до 10 страниц. Число страниц сайт считает по файлу.</span>
+                        <input type="file" name="{{ form.file.html_name }}" id="{{ form.file.id_for_label }}" accept=".docx" {% if form.file.field.required %}required{% endif %}>
+                    </label>
+                    {% if form.instance.file %}
+                    <div class="helptext">Сейчас загружен <a href="{{ form.instance.file.url }}">файл статьи</a>. Если не выберете новый, останется он.</div>
+                    {% endif %}
+                </div>
+            </section>
+
+            <div class="actions">
+                <button class="btn" type="submit" name="action" value="send">Отправить на проверку</button>
+                <button class="btn btn--outline" type="submit" name="action" value="draft">Сохранить черновик</button>
+            </div>
+        </form>
+    </div>
+
+    <aside>
+        <div class="panel">
+            <h2 class="panel__title">Что будет дальше</h2>
+            <ol class="steps-list">
+                <li>Ответственный секретарь проверяет заполнение полей и число страниц</li>
+                <li>Работа проходит проверку на антиплагиат</li>
+                <li>Главный редактор назначает рецензента, рецензент оценивает работу</li>
+                <li>Если нужны исправления, вы увидите комментарии на странице заявки</li>
+                <li>После редактирования главный редактор утверждает статью и назначает сумму. После оплаты статья публикуется</li>
+            </ol>
+        </div>
+    </aside>
+</div>
 {% endblock %}

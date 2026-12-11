@@ -14,7 +14,7 @@ if (firstError) {
     if (box.top < 0 || box.bottom > window.innerHeight) {
         firstError.scrollIntoView({ behavior: "smooth", block: "center" });
     }
-    const field = firstError.nextElementSibling;
+    const field = firstError.closest(".form-field") || firstError.nextElementSibling;
     const input = field && field.querySelector("input, textarea, select");
     if (input) input.focus({ preventScroll: true });
 }

@@ -1,0 +1,6 @@
+<div class="form-field{% if choices %} form-field--choices{% endif %}">
+    {{ field.errors }}
+    <label for="{{ field.id_for_label }}">{{ label|default:field.label }}{% if field.field.required %} <span class="req">*</span>{% endif %}</label>
+    {{ field }}
+    {% if help %}<div class="helptext" id="{{ field.auto_id }}_helptext">{{ help }}</div>{% elif field.help_text %}<div class="helptext" id="{{ field.auto_id }}_helptext">{{ field.help_text }}</div>{% endif %}
+</div>

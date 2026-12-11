@@ -1,11 +1,23 @@
 {% extends "base.html" %}
+{% block title %}Регистрация — Научный портал КАО{% endblock %}
 {% block main_class %}narrow{% endblock %}
 {% block content %}
 <h1>Регистрация</h1>
+<p class="lead">Аккаунт нужен, чтобы подавать статьи и следить за их статусом.</p>
 <form method="post">
     {% csrf_token %}
-    {{ form.as_p }}
-    <button class="btn" type="submit">Зарегистрироваться</button>
+    {{ form.non_field_errors }}
+    <div class="grid-2">
+        {% include "_field.html" with field=form.last_name label="Фамилия" %}
+        {% include "_field.html" with field=form.first_name label="Имя" %}
+    </div>
+    {% include "_field.html" with field=form.username label="Логин" help="Латинские буквы, цифры и символы @ . + - _" %}
+    {% include "_field.html" with field=form.email label="Email" help="Для связи по вашим заявкам" %}
+    {% include "_field.html" with field=form.organization help="Место работы или учёбы" %}
+    {% include "_field.html" with field=form.position %}
+    {% include "_field.html" with field=form.password1 label="Пароль" help="Не короче 8 символов, не только цифры и не слишком простой" %}
+    {% include "_field.html" with field=form.password2 label="Повторите пароль" help="Тот же пароль ещё раз, для проверки" %}
+    <button class="btn btn--block" type="submit">Зарегистрироваться</button>
 </form>
-<p>Уже есть аккаунт? <a href="{% url 'login' %}">Войти</a></p>
+<p class="form-footer">Уже есть аккаунт? <a href="{% url 'login' %}">Войти</a></p>
 {% endblock %}

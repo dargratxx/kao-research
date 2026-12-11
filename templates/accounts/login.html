@@ -1,11 +1,15 @@
 {% extends "base.html" %}
+{% block title %}Вход — Научный портал КАО{% endblock %}
 {% block main_class %}narrow{% endblock %}
 {% block content %}
 <h1>Вход</h1>
+<p class="lead">Войдите, чтобы подать статью или посмотреть свои заявки.</p>
 <form method="post">
     {% csrf_token %}
-    {{ form.as_p }}
-    <button class="btn" type="submit">Войти</button>
+    {{ form.non_field_errors }}
+    {% include "_field.html" with field=form.username label="Логин" %}
+    {% include "_field.html" with field=form.password label="Пароль" %}
+    <button class="btn btn--block" type="submit">Войти</button>
 </form>
-<p>Нет аккаунта? <a href="{% url 'register' %}">Зарегистрироваться</a></p>
+<p class="form-footer">Нет аккаунта? <a href="{% url 'register' %}">Зарегистрироваться</a></p>
 {% endblock %}

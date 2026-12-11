@@ -1,0 +1,12 @@
+<label class="choice-card">
+    <input type="radio" name="{{ name }}" value="{{ option.data.value }}" {% if option.data.selected %}checked{% endif %}>
+    <span>
+        {% if option.data.value %}
+        <span class="choice-card__title">В выпуск журнала</span>
+        <span class="choice-card__text">{{ option.choice_label }} · приём заявок до {{ option.data.value.instance.submissions_close|date:"d.m.Y" }}</span>
+        {% else %}
+        <span class="choice-card__title">Без выпуска</span>
+        <span class="choice-card__text">Отдельная публикация: статья выйдет в каталоге после проверки, не дожидаясь выпуска</span>
+        {% endif %}
+    </span>
+</label>
