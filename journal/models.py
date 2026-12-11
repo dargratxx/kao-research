@@ -1,5 +1,10 @@
+from decimal import Decimal
+
 from django.conf import settings
+from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
+
+from accounts.models import User
 
 
 class Issue(models.Model):
@@ -13,15 +18,24 @@ class Issue(models.Model):
 
 
 class Submission(models.Model):
+    MIN_PAGES = 8
+    MAX_PAGES = 10
+
     class Status(models.TextChoices):
         DRAFT = "draft", "Черновик"
-        EDITOR_REVIEW = "editor_review", "На проверке у редактора"
-        REVISION = "revision", "Нужны доработки"
-        REJECTED = "rejected", "Отклонена"
+        SECRETARY_CHECK = "secretary_check", "Проверка у секретаря"
+        ANTIPLAGIARISM = "antiplagiarism", "Проверка на антиплагиат"
+        REVIEWER_ASSIGNMENT = "reviewer_assignment", "Назначение рецензента"
         PEER_REVIEW = "peer_review", "На рецензии"
+        REVISION = "revision", "На доработке у автора"
+        REVISION_CHECK = "revision_check", "Проверка доработки"
+        EDITING = "editing", "Редактирование"
+        FINAL_CHECK = "final_check", "Проверка после корректировки"
+        CHIEF_APPROVAL = "chief_approval", "На утверждении"
         AWAITING_PAYMENT = "awaiting_payment", "Ожидает оплаты"
-        CHIEF_REVIEW = "chief_review", "На утверждении"
+        PAID = "paid", "Оплачено"
         PUBLISHED = "published", "Опубликована"
+        REJECTED = "rejected", "Отклонена"
 
     author = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="submissions")
     issue = models.ForeignKey(Issue, on_delete=models.SET_NULL, null=True, blank=True, related_name="submissions")
@@ -31,17 +45,96 @@ class Submission(models.Model):
     udk = models.CharField("УДК", max_length=50, blank=True)
     direction = models.CharField("Научное направление", max_length=255, blank=True)
     languages = models.CharField("Языки статьи", max_length=50, help_text="Например: ru,en")
+    pages = models.PositiveIntegerField("Число страниц", null=True, blank=True)
     file = models.FileField("Файл статьи", upload_to="submissions/%Y/%m/")
     status = models.CharField("Статус", max_length=20, choices=Status.choices, default=Status.DRAFT)
+    originality = models.PositiveSmallIntegerField(
+        "Оригинальность, %", null=True, blank=True, validators=[MaxValueValidator(100)]
+    )
+    price = models.DecimalField(
+        "Сумма к оплате, сом",
+        max_digits=10,
+        decimal_places=2,
+        null=True,
+        blank=True,
+        validators=[MinValueValidator(Decimal("0.01"))],
+    )
+    reviewer = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="reviews",
+        limit_choices_to={"role": "reviewer"},
+        verbose_name="Рецензент",
+    )
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
     @property
     def is_editable(self):
         return self.status in (self.Status.DRAFT, self.Status.REVISION)
+
+    @property
+    def pages_problem(self):
+        if self.pages is None:
+            return "число страниц не определено, проверьте файл"
+        if self.pages < self.MIN_PAGES:
+            return f"меньше {self.MIN_PAGES}"
+        if self.pages > self.MAX_PAGES:
+            return f"больше {self.MAX_PAGES}"
+        return ""
+
     def languages_display(self):
         names = {"ky": "Кыргызский", "ru": "Русский", "en": "Английский"}
-        return ", ".join(names.get(code, code) for code in self.languages.split(",") if code)   
-    
+        return ", ".join(names.get(code, code) for code in self.languages.split(",") if code)
+
     def __str__(self):
         return self.title
+
+
+class Comment(models.Model):
+    submission = models.ForeignKey(Submission, on_delete=models.CASCADE, related_name="comments")
+    author = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, verbose_name="Кто написал")
+    role = models.CharField("Роль", max_length=20)
+    text = models.TextField("Текст")
+    created_at = models.DateTimeField("Дата", auto_now_add=True)
+
+    class Meta:
+        ordering = ["created_at"]
+        verbose_name = "Комментарий"
+        verbose_name_plural = "Комментарии"
+
+    @property
+    def role_display(self):
+        return User.Role(self.role).label if self.role in User.Role.values else self.role
+
+    @property
+    def is_scientific(self):
+        return self.role == User.Role.REVIEWER
+
+    def __str__(self):
+        return f"{self.role_display}: {self.text[:50]}"
+
+
+class Payment(models.Model):
+    class Status(models.TextChoices):
+        PENDING = "pending", "Ожидает оплаты"
+        PAID = "paid", "Оплачен"
+
+    submission = models.ForeignKey(Submission, on_delete=models.PROTECT, related_name="payments", verbose_name="Заявка")
+    amount = models.DecimalField("Сумма, сом", max_digits=10, decimal_places=2)
+    status = models.CharField("Статус", max_length=10, choices=Status.choices, default=Status.PENDING)
+    provider = models.CharField("Платёжная система", max_length=50)
+    external_id = models.CharField("Номер у платёжной системы", max_length=100, blank=True)
+    qr_text = models.TextField("Данные для QR", blank=True)
+    created_at = models.DateTimeField("Создан", auto_now_add=True)
+    paid_at = models.DateTimeField("Оплачен", null=True, blank=True)
+
+    class Meta:
+        verbose_name = "Платёж"
+        verbose_name_plural = "Платежи"
+
+    def __str__(self):
+        return f"Заказ № {self.pk}: {self.amount} сом"
+
