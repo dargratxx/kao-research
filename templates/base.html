@@ -129,7 +129,7 @@
         <a href="{% url 'home' %}"><b>КАО · Научный портал</b></a>
         <nav>
             {% if user.is_authenticated %}
-            {% if user.is_staff %}<a href="/admin/">Админка</a> ·{% endif %}
+            {% if user.is_staff %}<a href="{% url 'admin:index' %}">Админка</a> ·{% endif %}
             {% if user.is_editorial %}
             <a href="{% url 'editor_queue' %}">Очередь заявок</a> ·
             {% endif %}
@@ -152,7 +152,7 @@
         {% endfor %}
         {% block content %}{% endblock %}
     </main>
-    <script>
+    <script nonce="{{ csp_nonce }}">
         document.addEventListener("submit", () => {
             sessionStorage.setItem("scroll", JSON.stringify({ path: location.pathname, y: window.scrollY }));
         });

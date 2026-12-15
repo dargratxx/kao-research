@@ -2,6 +2,7 @@
 {% block main_class %}narrow{% endblock %}
 {% block content %}
 <h1>Регистрация</h1>
+{% if limit_message %}<ul class="errorlist"><li>{{ limit_message }}</li></ul>{% endif %}
 <form method="post">
     {% csrf_token %}
     {{ form.as_p }}

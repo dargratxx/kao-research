@@ -14,10 +14,29 @@
 <p><b>Язык статьи:</b> {{ s.languages_display }}</p>
 <p><b>Число страниц (по файлу):</b> {{ s.pages|default:"—" }}
     {% if show_pages_problem and s.pages_problem %}<span style="color:#c0392b">— {{ s.pages_problem }}</span>{% endif %}</p>
+{% if show_pages_problem %}
+{% if s.pages_warning %}
+<div style="border:2px solid #c0392b; background:#fdecea; border-radius:6px; padding:12px 16px; margin:12px 0">
+    <b style="color:#c0392b">⚠ Возможна попытка обойти проверку объёма.</b>
+    <div>Проверка файла: {{ s.pages_warning }} Откройте файл и посчитайте страницы вручную.</div>
+</div>
+{% endif %}
+<p class="helptext">
+    Свойства файла: {{ s.pages_declared|default:"нет данных" }}
+    {% if s.pages_rendered %} · вёрстка файла: {{ s.pages_rendered }}{% endif %}
+    {% if s.pages_estimated %} · оценка по содержимому: ≈ {{ s.pages_estimated }}{% endif %}
+</p>
+{% if s.security_log %}
+<div style="border:1px solid #d9a400; background:#fff4d6; border-radius:6px; padding:12px 16px; margin:12px 0">
+    <b>Журнал попыток обойти проверки файла</b>
+    <div style="font-size:14px">{{ s.security_log|linebreaksbr }}</div>
+</div>
+{% endif %}
+{% endif %}
 <p><b>Оригинальность:</b> {% if s.originality is not None %}{{ s.originality }}%{% else %}—{% endif %}</p>
 {% if s.price %}<p><b>Сумма к оплате:</b> {{ s.price|floatformat:"-2" }} сом</p>{% endif %}
 <p><b>Рецензент:</b> {% if s.reviewer %}{{ s.reviewer.get_full_name|default:s.reviewer.username }}{% else %}—{% endif %}</p>
-<p><b>Файл:</b> <a href="{{ s.file.url }}" style="color:#0077b3">Скачать DOCX</a></p>
+<p><b>Файл:</b> <a href="{% url 'submission_file' s.pk %}" style="color:#0077b3">Скачать DOCX</a></p>
 
 {% include "journal/_comments.html" with comments=s.comments.all show_names=True %}
 

@@ -2,6 +2,7 @@
 {% block main_class %}narrow{% endblock %}
 {% block content %}
 <h1>Вход</h1>
+{% if lockout_message %}<ul class="errorlist"><li>{{ lockout_message }}</li></ul>{% endif %}
 <form method="post">
     {% csrf_token %}
     {{ form.as_p }}

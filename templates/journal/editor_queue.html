@@ -12,7 +12,8 @@
     </tr>
     {% for s in submissions %}
     <tr>
-        <td class="title"><a href="{% url 'editor_review' s.pk %}">{{ s.title }}</a></td>
+        <td class="title"><a href="{% url 'editor_review' s.pk %}">{{ s.title }}</a>
+            {% if show_pages_problem and s.pages_warning %}<div style="color:#c0392b; font-size:13px">⚠ Проверьте объём: возможна подделка числа страниц</div>{% endif %}</td>
         <td>{{ s.author.get_full_name|default:s.author.username }}</td>
         <td class="nowrap">{{ s.get_status_display }}</td>
         <td>{{ s.issue|default:"—" }}</td>
