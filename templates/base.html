@@ -1,4 +1,5 @@
-{% load static %}<!doctype html>
+{% load static %}
+<!doctype html>
 <html lang="ru">
 
 <head>
@@ -19,8 +20,9 @@
                     <a class="topbar__link" href="#">ENG</a>
                 </nav>
                 {% if user.is_authenticated %}
-                {% if user.is_staff %}<a class="topbar__link" href="/admin/">Админка</a>{% endif %}
-                <a class="topbar__user" href="{% if user.is_editorial %}{% url 'editor_queue' %}{% else %}{% url 'cabinet' %}{% endif %}">
+                {% if user.is_staff %}<a class="topbar__link" href="{% url 'admin:index' %}">Админка</a>{% endif %}
+                <a class="topbar__user"
+                    href="{% if user.is_editorial %}{% url 'editor_queue' %}{% else %}{% url 'cabinet' %}{% endif %}">
                     <span class="topbar__role">{{ user.get_role_display }}:</span>
                     {{ user.get_full_name|default:user.username }}
                 </a>
@@ -46,7 +48,8 @@
         </a>
         <form class="search" role="search" action="{% url 'home' %}" method="get">
             <label class="visually-hidden" for="search-q">Поиск по порталу</label>
-            <input class="search__input" id="search-q" type="search" name="q" placeholder="Название, автор, ключевые слова">
+            <input class="search__input" id="search-q" type="search" name="q"
+                placeholder="Название, автор, ключевые слова">
             <button class="btn btn--small" type="submit">Найти</button>
         </form>
     </header>
@@ -74,7 +77,8 @@
                 <div class="site-footer__name">Научный портал КАО</div>
                 <div>Кыргызская академия образования</div>
                 <a href="https://edu.gov.kg">Министерство просвещения Кыргызской Республики</a>
-                <a href="https://egov.kg/ru/ministry/science">Министерство науки, высшего образования и инноваций</a>
+                <a href="https://egov.kg/ru/ministry/science">Министерство науки, высшего образования и
+                    инноваций</a>
                 <a href="https://bilim.akipress.org/ru">Билим АКИpress</a>
             </div>
             <div class="site-footer__col">

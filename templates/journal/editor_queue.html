@@ -1,5 +1,6 @@
 {% extends "base.html" %}
-{% block title %}{% if user.role == "reviewer" %}Работы на рецензию{% else %}Очередь заявок{% endif %} — Научный портал КАО{% endblock %}
+{% block title %}{% if user.role == "reviewer" %}Работы на рецензию{% else %}Очередь заявок{% endif %} — Научный портал
+КАО{% endblock %}
 {% block content %}
 <div class="breadcrumbs"><a href="{% url 'home' %}">Главная</a> / Очередь заявок</div>
 
@@ -8,7 +9,8 @@
 <p class="lead lead--muted">Имена авторов скрыты, чтобы оценка была объективной.</p>
 {% else %}
 <h1 class="h1--tight">Очередь заявок</h1>
-<p class="lead lead--muted">Видны заявки, по которым нужно именно ваше действие. Очередь зависит от роли: секретарь, главный редактор или редактор.</p>
+<p class="lead lead--muted">Видны заявки, по которым нужно именно ваше действие. Очередь зависит от роли: секретарь,
+    главный редактор или редактор.</p>
 {% endif %}
 
 {% if submissions %}
@@ -16,14 +18,19 @@
     {% for s in submissions %}
     <li class="card card--queue">
         <div class="card__main">
-            <h3 class="card__title"><a class="card__title-link" href="{% url 'editor_review' s.pk %}">{{ s.title }}</a></h3>
+            <h3 class="card__title"><a class="card__title-link" href="{% url 'editor_review' s.pk %}">{{ s.title }}</a>
+            </h3>
             <div class="card__meta">
-                {% if user.role == "reviewer" %}{{ s.direction|default:"Направление не указано" }}{% else %}{{ s.author.get_full_name|default:s.author.username }}{% endif %}
+                {% if user.role == "reviewer" %}{{ s.direction|default:"Направление не указано" }}{% else %}{{
+                s.author.get_full_name|default:s.author.username }}{% endif %}
                 · {{ s.issue|default:"Без выпуска" }} · подана {{ s.created_at|date:"d.m.Y" }}
             </div>
+            {% if show_pages_problem and s.pages_warning %}<div style="color:#c0392b; font-size:13px">⚠ Проверьте объём:
+                возможна подделка числа страниц</div>{% endif %}
         </div>
         <div>{% include "journal/_status_badge.html" %}</div>
-        <a class="card__link" href="{% url 'editor_review' s.pk %}">{% if user.role == "reviewer" %}Оценить{% else %}Открыть{% endif %} →</a>
+        <a class="card__link" href="{% url 'editor_review' s.pk %}">{% if user.role == "reviewer" %}Оценить{% else
+            %}Открыть{% endif %} →</a>
     </li>
     {% endfor %}
 </ul>

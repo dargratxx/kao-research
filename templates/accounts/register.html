@@ -4,6 +4,9 @@
 {% block content %}
 <h1>Регистрация</h1>
 <p class="lead">Аккаунт нужен, чтобы подавать статьи и следить за их статусом.</p>
+{% if limit_message %}<ul class="errorlist">
+    <li>{{ limit_message }}</li>
+</ul>{% endif %}
 <form method="post">
     {% csrf_token %}
     {{ form.non_field_errors }}
@@ -15,7 +18,7 @@
     {% include "_field.html" with field=form.email label="Email" help="Для связи по вашим заявкам" %}
     {% include "_field.html" with field=form.organization help="Место работы или учёбы" %}
     {% include "_field.html" with field=form.position %}
-    {% include "_field.html" with field=form.password1 label="Пароль" help="Не короче 8 символов, не только цифры и не слишком простой" %}
+    {% include "_field.html" with field=form.password1 label="Пароль" help="Не короче 10 символов, не только цифры и не слишком простой" %}
     {% include "_field.html" with field=form.password2 label="Повторите пароль" help="Тот же пароль ещё раз, для проверки" %}
     <button class="btn btn--block" type="submit">Зарегистрироваться</button>
 </form>

@@ -1,12 +1,17 @@
+import logging
+
 from django import forms
+from django.conf import settings
 from django.core.files.uploadedfile import UploadedFile
 from django.core.validators import FileExtensionValidator
 from django.utils import timezone
 
 from accounts.models import User
 
-from .docx import NotDocx, count_pages
+from . import docx
 from .models import Comment, Issue, Submission
+
+logger = logging.getLogger("security")
 
 
 class SubmissionForm(forms.ModelForm):
@@ -15,6 +20,7 @@ class SubmissionForm(forms.ModelForm):
         choices=[("ky", "Кыргызский"), ("ru", "Русский"), ("en", "Английский")],
         widget=forms.CheckboxSelectMultiple,
     )
+    abstract = forms.CharField(label="Аннотация", widget=forms.Textarea, max_length=5000)
     file = forms.FileField(
         label="Файл статьи (DOCX)",
         validators=[FileExtensionValidator(["docx"])],
@@ -30,6 +36,8 @@ class SubmissionForm(forms.ModelForm):
 
     def __init__(self, *args, sending=False, **kwargs):
         self.sending = sending
+        self.page_check = None
+        self.file_rejected = ""
         super().__init__(*args, **kwargs)
         today = timezone.localdate()
         self.fields["issue"].queryset = Issue.objects.filter(
@@ -47,11 +55,21 @@ class SubmissionForm(forms.ModelForm):
 
     def clean_file(self):
         file = self.cleaned_data.get("file")
-        if isinstance(file, UploadedFile):
-            try:
-                self.instance.pages = count_pages(file)
-            except NotDocx:
-                raise forms.ValidationError("Файл повреждён или это не документ Word (DOCX).")
+        if not isinstance(file, UploadedFile):
+            return file
+        limit = settings.MAX_UPLOAD_MB * 1024 * 1024
+        if file.size > limit:
+            raise forms.ValidationError(f"Файл больше {settings.MAX_UPLOAD_MB} МБ. Сожмите картинки и загрузите снова.")
+        try:
+            check = docx.inspect(file, Submission.MIN_PAGES, Submission.MAX_PAGES)
+        except docx.NotDocx:
+            raise forms.ValidationError("Файл повреждён или это не документ Word (DOCX).")
+        except docx.UnsafeDocx as problem:
+            self.file_rejected = str(problem)
+            logger.warning("Отклонён небезопасный файл: %s", problem)
+            raise forms.ValidationError(str(problem))
+        self.page_check = check
+        self.instance.apply_page_check(check)
         return file
 
     def clean(self):
@@ -88,7 +106,9 @@ class ReviewerForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["reviewer"].required = True
-        self.fields["reviewer"].queryset = User.objects.filter(role=User.Role.REVIEWER, is_active=True)
+        self.fields["reviewer"].queryset = User.objects.filter(
+            role=User.Role.REVIEWER, is_active=True
+        ).exclude(pk=self.instance.author_id)
         self.fields["reviewer"].empty_label = "Выберите рецензента"
 
 

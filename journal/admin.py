@@ -15,6 +15,7 @@ class SubmissionAdmin(admin.ModelAdmin):
     inlines = [CommentInline]
     list_display = ("title", "author", "status", "reviewer", "issue", "created_at")
     list_filter = ("status", "issue")
+    readonly_fields = ("pages_declared", "pages_rendered", "pages_estimated", "pages_warning", "security_log")
 
 
 @admin.register(Payment)

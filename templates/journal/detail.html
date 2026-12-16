@@ -27,7 +27,7 @@
 <p><b>Научное направление:</b> {{ s.direction|default:"—" }}</p>
 <p><b>Язык статьи:</b> {{ s.languages_display }}</p>
 <p><b>Число страниц (по файлу):</b> {{ s.pages|default:"не удалось определить" }}</p>
-<p><b>Файл:</b> <a href="{{ s.file.url }}" style="color:#0077b3">Скачать DOCX</a></p>
+<p><b>Файл:</b> <a href="{% url 'submission_file' s.pk %}" style="color:#0077b3">Скачать DOCX</a></p>
 <p><b>Подана:</b> {{ s.created_at|date:"d.m.Y H:i" }}</p>
 
 {% include "journal/_comments.html" with comments=s.comments.all show_names=False %}
