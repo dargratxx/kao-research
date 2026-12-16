@@ -14,21 +14,18 @@ from accounts.models import User
 from .docx import NotDocx, count_pages
 from .models import Payment, Submission
 from .payments import Invoice, PaymentProvider
+from .samples import build_docx
 
 S = Submission.Status
 TEMP_MEDIA = tempfile.mkdtemp()
 
 
-def make_docx(pages=9, name="a.docx"):
-    buffer = io.BytesIO()
-    with zipfile.ZipFile(buffer, "w") as archive:
-        archive.writestr("word/document.xml", "<w:document/>")
-        if pages is not None:
-            archive.writestr("docProps/app.xml", (
-                '<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties">'
-                f"<Pages>{pages}</Pages></Properties>"
-            ))
-    return SimpleUploadedFile(name, buffer.getvalue())
+def make_docx(pages=9, name="a.docx", content_pages=None, **kwargs):
+    if pages is None:
+        data = build_docx(content_pages or 9, declared=None, **kwargs)
+    else:
+        data = build_docx(content_pages or pages, declared=pages, **kwargs)
+    return SimpleUploadedFile(name, data)
 
 
 class CountPagesTests(TestCase):
@@ -43,7 +40,7 @@ class CountPagesTests(TestCase):
             count_pages(SimpleUploadedFile("a.docx", b"not a zip"))
 
 
-@override_settings(MEDIA_ROOT=TEMP_MEDIA)
+@override_settings(MEDIA_ROOT=TEMP_MEDIA, DOCX_RENDERER="off")
 class SubmissionCycleTests(TestCase):
     @classmethod
     def tearDownClass(cls):
@@ -344,7 +341,7 @@ class NeverPaidProvider(PaymentProvider):
         return False
 
 
-@override_settings(MEDIA_ROOT=TEMP_MEDIA)
+@override_settings(MEDIA_ROOT=TEMP_MEDIA, DOCX_RENDERER="off")
 class PaymentRulesTests(TestCase):
     def setUp(self):
         def make(name, role):

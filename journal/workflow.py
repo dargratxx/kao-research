@@ -88,10 +88,28 @@ NEXT_HINTS = {
 }
 
 
+def can_open_as_staff(user, submission):
+    if not user.is_authenticated or not user.is_editorial:
+        return False
+    if submission.status == S.DRAFT or submission.author_id == user.id:
+        return False
+    if user.role == R.REVIEWER and not user.is_superuser:
+        return submission.reviewer_id == user.id
+    return True
+
+
+def can_download(user, submission):
+    if not user.is_authenticated:
+        return False
+    return submission.author_id == user.id or can_open_as_staff(user, submission)
+
+
 def can_act(user, submission):
     """Может ли пользователь нажимать кнопки по этой заявке сейчас."""
     step = STEPS.get(submission.status)
     if step is None:
+        return False
+    if not can_open_as_staff(user, submission):
         return False
     if user.is_superuser or user.role == R.ADMIN:
         return True

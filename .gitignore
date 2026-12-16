@@ -4,4 +4,6 @@ db.sqlite3
 .env
 .DS_Store
 media/
-db.sqlite3
+.venv-1/
+.env.local
+defense/

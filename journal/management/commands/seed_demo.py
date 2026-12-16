@@ -1,8 +1,5 @@
-import io
-import zipfile
 from datetime import timedelta
 from decimal import Decimal
-from xml.sax.saxutils import escape
 
 from django.conf import settings
 from django.core.files.base import ContentFile
@@ -12,8 +9,9 @@ from django.utils import timezone
 
 from accounts.models import User
 from journal.models import Issue, Submission
+from journal.samples import build_docx
 
-PASSWORD = "Test12345!"
+PASSWORD = "Test12345!"  # nosec B105
 
 USERS = [
     ("demo_author1", User.Role.AUTHOR, "Айгерим", "Тестова", "Кыргызский государственный университет (демо)"),
@@ -71,46 +69,6 @@ SUBMISSIONS = [
         "price": Decimal("3500.00"),
     },
 ]
-
-
-def make_docx(title, pages=9):
-    buffer = io.BytesIO()
-    with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as archive:
-        archive.writestr("[Content_Types].xml", (
-            '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
-            '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
-            '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
-            '<Default Extension="xml" ContentType="application/xml"/>'
-            '<Override PartName="/word/document.xml" '
-            'ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>'
-            '<Override PartName="/docProps/app.xml" '
-            'ContentType="application/vnd.openxmlformats-officedocument.extended-properties+xml"/>'
-            "</Types>"
-        ))
-        archive.writestr("_rels/.rels", (
-            '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
-            '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
-            '<Relationship Id="rId1" '
-            'Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" '
-            'Target="word/document.xml"/>'
-            '<Relationship Id="rId2" '
-            'Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/extended-properties" '
-            'Target="docProps/app.xml"/>'
-            "</Relationships>"
-        ))
-        archive.writestr("word/document.xml", (
-            '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
-            '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>'
-            f"<w:p><w:r><w:t>{escape(title)}</w:t></w:r></w:p>"
-            "<w:p><w:r><w:t>Демонстрационный файл для разработки.</w:t></w:r></w:p>"
-            "</w:body></w:document>"
-        ))
-        archive.writestr("docProps/app.xml", (
-            '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
-            '<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties">'
-            f"<Pages>{pages}</Pages></Properties>"
-        ))
-    return buffer.getvalue()
 
 
 class Command(BaseCommand):
@@ -182,7 +140,9 @@ class Command(BaseCommand):
                     "direction": data["direction"],
                     "languages": "ru",
                     "pages": 9,
-                    "file": ContentFile(make_docx(title), name=f"demo-article-{number}.docx"),
+                    "pages_declared": 9,
+                    "pages_estimated": 9,
+                    "file": ContentFile(build_docx(9, title=title, seed=number), name=f"demo-article-{number}.docx"),
                     "status": data["status"],
                     "originality": data.get("originality"),
                     "reviewer": users["demo_reviewer"] if data.get("reviewer") else None,

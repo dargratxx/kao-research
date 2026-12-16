@@ -1,6 +1,8 @@
+import logging
 from dataclasses import dataclass
 
 from django.conf import settings
+from django.core.exceptions import ImproperlyConfigured
 from django.db import transaction
 from django.utils import timezone
 from django.utils.module_loading import import_string
@@ -14,8 +16,12 @@ class Invoice:
     qr_text: str
 
 
+logger = logging.getLogger("security")
+
+
 class PaymentProvider:
     name = ""
+    is_fake = False
 
     def start(self, payment):
         raise NotImplementedError
@@ -25,7 +31,9 @@ class PaymentProvider:
 
 
 class FakeProvider(PaymentProvider):
+
     name = "fake"
+    is_fake = True
 
     def start(self, payment):
         return Invoice(
@@ -38,7 +46,13 @@ class FakeProvider(PaymentProvider):
 
 
 def get_provider():
-    return import_string(settings.PAYMENT_PROVIDER)()
+    provider = import_string(settings.PAYMENT_PROVIDER)()
+    if provider.is_fake and not settings.PAYMENT_ALLOW_FAKE:
+        raise ImproperlyConfigured(
+            "Подключена имитация оплаты (FakeProvider), а PAYMENT_ALLOW_FAKE выключен. "
+            "Подключите настоящую платёжную систему."
+        )
+    return provider
 
 
 class PaymentNotAllowed(Exception):
@@ -70,6 +84,9 @@ def confirm_payment(payment):
         if payment.status == Payment.Status.PAID:
             return True
         if submission.status != Submission.Status.AWAITING_PAYMENT:
+            return False
+        if submission.price is None or payment.amount != submission.price:
+            logger.warning("Сумма платежа %s не совпадает с суммой заявки %s", payment.pk, submission.pk)
             return False
         if not get_provider().is_paid(payment):
             return False

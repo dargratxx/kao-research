@@ -1,8 +1,12 @@
+import uuid
 from decimal import Decimal
 
 from django.conf import settings
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
+from django.db.models.signals import post_delete
+from django.dispatch import receiver
+from django.utils import timezone
 
 from accounts.models import User
 
@@ -15,6 +19,10 @@ class Issue(models.Model):
 
     def __str__(self):
         return self.title
+
+
+def submission_file_path(instance, filename):
+    return f"submissions/{timezone.now():%Y/%m}/{uuid.uuid4().hex}.docx"
 
 
 class Submission(models.Model):
@@ -46,7 +54,12 @@ class Submission(models.Model):
     direction = models.CharField("Научное направление", max_length=255, blank=True)
     languages = models.CharField("Языки статьи", max_length=50, help_text="Например: ru,en")
     pages = models.PositiveIntegerField("Число страниц", null=True, blank=True)
-    file = models.FileField("Файл статьи", upload_to="submissions/%Y/%m/")
+    pages_declared = models.PositiveIntegerField("Страниц в свойствах файла", null=True, blank=True)
+    pages_rendered = models.PositiveIntegerField("Страниц по вёрстке файла", null=True, blank=True)
+    pages_estimated = models.PositiveIntegerField("Страниц по содержимому (оценка)", null=True, blank=True)
+    pages_warning = models.TextField("Подозрение на подделку числа страниц", blank=True)
+    security_log = models.TextField("Попытки обойти проверки файла", blank=True)
+    file = models.FileField("Файл статьи", upload_to=submission_file_path)
     status = models.CharField("Статус", max_length=20, choices=Status.choices, default=Status.DRAFT)
     originality = models.PositiveSmallIntegerField(
         "Оригинальность, %", null=True, blank=True, validators=[MaxValueValidator(100)]
@@ -84,6 +97,19 @@ class Submission(models.Model):
         if self.pages > self.MAX_PAGES:
             return f"больше {self.MAX_PAGES}"
         return ""
+
+    def apply_page_check(self, check):
+        self.pages = check.pages
+        self.pages_declared = check.declared
+        self.pages_rendered = check.rendered
+        self.pages_estimated = check.estimated_display
+        self.pages_warning = check.warning
+
+    def log_security_event(self, text):
+        line = f"{timezone.localtime():%d.%m.%Y %H:%M} — {text}"
+        self.security_log = f"{self.security_log}\n{line}".strip()
+        if self.pk:
+            Submission.objects.filter(pk=self.pk).update(security_log=self.security_log)
 
     def languages_display(self):
         names = {"ky": "Кыргызский", "ru": "Русский", "en": "Английский"}
@@ -138,3 +164,9 @@ class Payment(models.Model):
     def __str__(self):
         return f"Заказ № {self.pk}: {self.amount} сом"
 
+
+
+@receiver(post_delete, sender=Submission)
+def delete_submission_file(sender, instance, **kwargs):
+    if instance.file:
+        instance.file.delete(save=False)
