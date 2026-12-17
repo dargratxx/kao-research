@@ -14,13 +14,13 @@ from journal.samples import build_docx
 PASSWORD = "Test12345!"  # nosec B105
 
 USERS = [
-    ("demo_author1", User.Role.AUTHOR, "Айгерим", "Тестова", "Кыргызский государственный университет (демо)"),
-    ("demo_author2", User.Role.AUTHOR, "Бакыт", "Примеров", "Ошский государственный университет (демо)"),
-    ("demo_secretary", User.Role.EXECUTIVE_SECRETARY, "Нуриза", "Секретарева", "Кыргызская академия образования (демо)"),
-    ("demo_chief", User.Role.CHIEF_EDITOR, "Эркин", "Главредов", "Кыргызская академия образования (демо)"),
-    ("demo_reviewer", User.Role.REVIEWER, "Гульмира", "Рецензентова", "Кыргызская академия образования (демо)"),
-    ("demo_editor", User.Role.EDITOR, "Азамат", "Редакторов", "Кыргызская академия образования (демо)"),
-    ("demo_admin", User.Role.ADMIN, "Админ", "Демо", "Кыргызская академия образования (демо)"),
+    ("demo_author1", User.Role.AUTHOR, "Дилюк", "Рангвиндр", "Кыргызский государственный университет (демо)"),
+    ("demo_author2", User.Role.AUTHOR, "Джинн", "Гуннхильдр", "Ошский государственный университет (демо)"),
+    ("demo_secretary", User.Role.EXECUTIVE_SECRETARY, "Барбара", "Пегг", "Кыргызская академия образования (демо)"),
+    ("demo_chief", User.Role.CHIEF_EDITOR, "Кэйа", "Альберих", "Кыргызская академия образования (демо)"),
+    ("demo_reviewer", User.Role.REVIEWER, "Эола", "Лоуренс", "Кыргызская академия образования (демо)"),
+    ("demo_editor", User.Role.EDITOR, "Лиза", "Минчи", "Кыргызская академия образования (демо)"),
+    ("demo_admin", User.Role.ADMIN, "Мона", "Мегистус", "Кыргызская академия образования (демо)"),
 ]
 
 ISSUE_TITLE = "Демо-выпуск журнала КАО"
